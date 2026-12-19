@@ -1,14 +1,25 @@
 #pragma once
 
+#include <vector>
 #include "../headers/cpu.h"
 #include <cstdint>
 
 class cpu;
 
 class cartridge {
+  std::vector<uint8_t> rom_file;
+  std::vector<uint8_t> ram;
+  
+  int romBank = 1;
+  int ramBank = 0;
+
+  bool hasRam;
+  bool ramEnabled;
+
+  int maxRomBanks;
 
   public:
-    bool loadRom(cpu &cpu, const char *romfile);
+    bool loadRom(const char *romfile);
 
     void print_info(cpu &cpu);
 

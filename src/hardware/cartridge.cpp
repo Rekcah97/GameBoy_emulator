@@ -1,12 +1,14 @@
 #include "../headers/cartridge.h"
 #include <cstdint>
 
-#define MAXIMUM_ROM_SIZE 32768
+#define MAXIMUM_ROM_SIZE 8388608 // sanity limit of 8 mb
 #define CART_TYPE_LOCATION 0x0147
 #define LIC_CODE_LOCATION 0x0144
 #define CGB_FLAG_LOCATION 0x0143
 #define TITLE_STARTING_LOCATION 0x0134
 #define DESTINATION_LOCATION 0x014A
+
+#define rom_starting 0x0000
 
 #include <cstdlib>
 #include <fstream>
@@ -15,7 +17,7 @@
 
 using namespace std;
 
-bool cartridge::loadRom(cpu &cpu, const char *romfile) {
+bool cartridge::loadRom(const char *romfile) {
     ifstream rom(romfile, ios::binary | ios::ate);
     if (!rom) {
         cerr << "Rom not found" << endl;
@@ -29,17 +31,12 @@ bool cartridge::loadRom(cpu &cpu, const char *romfile) {
         exit(1);
     }
 
-    char *buffer = new char[size];
+    rom_file.resize(size);
 
     rom.seekg(0, ios::beg);
-    rom.read(buffer, size);
+    rom.read(reinterpret_cast<char*>(rom_file.data()), size);
     rom.close();
 
-    cpu.mem.install_rom(buffer, size);
-
-    delete[] buffer;
-
-    print_info(cpu);
     return true;
 }
 
