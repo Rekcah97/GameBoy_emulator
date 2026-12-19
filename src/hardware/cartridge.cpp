@@ -2,6 +2,7 @@
 #include <cstdint>
 
 #define MAXIMUM_ROM_SIZE 8388608 // sanity limit of 8 mb
+#define BANK_SIZE 16384
 #define CART_TYPE_LOCATION 0x0147
 #define LIC_CODE_LOCATION 0x0144
 #define CGB_FLAG_LOCATION 0x0143
@@ -35,6 +36,7 @@ bool cartridge::loadRom(const char *romfile) {
 
     rom.seekg(0, ios::beg);
     rom.read(reinterpret_cast<char *>(rom_file.data()), size);
+    maxRomBanks = size / BANK_SIZE;
     rom.close();
 
     return true;
@@ -190,7 +192,17 @@ uint8_t cartridge::read(uint16_t addr) {
     offset = romBank * 0x4000 + (addr - 0x4000);
     if (offset >= rom_file.size()) {
         cerr << "Out of Range" << endl;
+        exit(1);
     }
 
     return rom_file[offset];
+}
+
+void cartridge::write(uint16_t addr, uint8_t value) {
+    if (addr >= 0x2000 && addr < 0x4000) {
+        value = value & 0x1F;
+        if (value == 0x00)
+            value = 0x01;
+        romBank = value & (maxRomBanks - 1);
+    }
 }
