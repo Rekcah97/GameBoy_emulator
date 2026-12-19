@@ -34,7 +34,7 @@ bool cartridge::loadRom(const char *romfile) {
     rom_file.resize(size);
 
     rom.seekg(0, ios::beg);
-    rom.read(reinterpret_cast<char*>(rom_file.data()), size);
+    rom.read(reinterpret_cast<char *>(rom_file.data()), size);
     rom.close();
 
     return true;
@@ -179,4 +179,18 @@ void cartridge::print_info(cpu &cpu) {
     cout << "Cartride Type : " << cartridge_type(type_code) << endl;
     cout << "CGB flag : " << CGB << endl;
     cout << "Destination : " << dest << endl;
+}
+
+uint8_t cartridge::read(uint16_t addr) {
+    size_t offset;
+    if (addr < 0x4000) {
+        return rom_file[addr];
+    }
+
+    offset = romBank * 0x4000 + (addr - 0x4000);
+    if (offset >= rom_file.size()) {
+        cerr << "Out of Range" << endl;
+    }
+
+    return rom_file[offset];
 }
