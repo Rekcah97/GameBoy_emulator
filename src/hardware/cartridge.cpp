@@ -9,8 +9,6 @@
 #define TITLE_STARTING_LOCATION 0x0134
 #define DESTINATION_LOCATION 0x014A
 
-#define rom_starting 0x0000
-
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
