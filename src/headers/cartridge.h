@@ -21,7 +21,7 @@ class cartridge {
   public:
     bool loadRom(const char *romfile);
 
-    void print_info(cpu &cpu);
+    void print_info();
 
     const char *cartridge_type(uint8_t code);
     const char *new_lic(uint16_t code);

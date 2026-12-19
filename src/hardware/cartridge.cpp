@@ -147,33 +147,33 @@ const char *cartridge::new_lic(uint16_t code) {
     }
 }
 
-void cartridge::print_info(cpu &cpu) {
+void cartridge::print_info() {
     string title;
     string CGB;
     string dest;
 
     for (int i = 0; i < 16; i++) {
-        uint8_t ch = cpu.mem.read(TITLE_STARTING_LOCATION + i);
+        uint8_t ch = read(TITLE_STARTING_LOCATION + i);
         if (ch == 0x00) {
             break;
         }
         title += static_cast<char>(ch);
     }
 
-    switch (cpu.mem.read(CGB_FLAG_LOCATION)) {
+    switch (read(CGB_FLAG_LOCATION)) {
     case 0x80: CGB = "CGB Mode"; break;
     case 0xC0: CGB = "NON-CGB Mode"; break;
     default: CGB = "Unknown"; break;
     }
 
-    switch (cpu.mem.read(DESTINATION_LOCATION)) {
+    switch (read(DESTINATION_LOCATION)) {
     case 0x00: dest = "Japan (and possibly overseas)"; break;
     case 0x01: dest = "Overseas only"; break;
     default: dest = "Unknown"; break;
     }
 
-    uint8_t type_code = cpu.mem.read(CART_TYPE_LOCATION);
-    uint16_t lic_code = (cpu.mem.read(LIC_CODE_LOCATION) << 8) | cpu.mem.read(LIC_CODE_LOCATION + 1);
+    uint8_t type_code = read(CART_TYPE_LOCATION);
+    uint16_t lic_code = (read(LIC_CODE_LOCATION) << 8) | read(LIC_CODE_LOCATION + 1);
     cout << "Title : " << title << endl;
     cout << "New licensee code : " << new_lic(lic_code) << endl;
     cout << "Cartride Type : " << cartridge_type(type_code) << endl;
